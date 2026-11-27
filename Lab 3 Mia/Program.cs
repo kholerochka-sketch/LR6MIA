@@ -13,6 +13,8 @@ using MongoDB.Driver;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Зчитуємо змінні середовища Railway (Mongo, JWT тощо)
+builder.Configuration.AddEnvironmentVariables();
 // --- 1. ДИНАМІЧНИЙ ПОРТ ДЛЯ RAILWAY ---
 var port = Environment.GetEnvironmentVariable("PORT") ?? "5000";
 builder.WebHost.ConfigureKestrel(options =>
