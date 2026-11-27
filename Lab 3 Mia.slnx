@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="CarRentalIntegrationTests/CarRentalIntegrationTests.csproj" Id="6ae49e79-31e3-4298-857c-0c32ba2c9add" />
+  <Project Path="CarRentalTests/CarRentalTests.csproj" Id="4fbe68b5-9361-480f-83d8-83fa423b34e1" />
+  <Project Path="Lab 3 Mia/Lab 3 Mia.csproj" />
+</Solution>
