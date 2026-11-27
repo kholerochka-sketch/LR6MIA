@@ -14,7 +14,7 @@ using MongoDB.Driver;
 var builder = WebApplication.CreateBuilder(args);
 
 // 1. НАЛАШТУВАННЯ ПОРТУ ДЛЯ RAILWAY
-var port = Environment.GetEnvironmentVariable("PORT") ?? "5000";
+var port = Environment.GetEnvironmentVariable("PORT") ?? "8080";
 builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
 
 // JSON та Сервіси
@@ -106,12 +106,11 @@ builder.Services.AddSwaggerGen(c =>
 
 var app = builder.Build();
 
-// SWAGGER НА КОРЕНЕВОМУ ШЛЯХУ І /SWAGGER
 app.UseSwagger();
 app.UseSwaggerUI(c =>
 {
     c.SwaggerEndpoint("/swagger/v1/swagger.json", "Car Rental API v1");
-    c.RoutePrefix = string.Empty; // Відкриватиме Swagger на головній сторінці
+    c.RoutePrefix = "swagger"; // Доступ за адресою /swagger
 });
 
 app.UseAuthentication();
