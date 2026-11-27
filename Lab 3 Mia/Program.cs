@@ -13,9 +13,10 @@ using MongoDB.Driver;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Зчитуємо змінні середовища Railway (Mongo, JWT тощо)
+// Зчитуємо змінні середовища
 builder.Configuration.AddEnvironmentVariables();
-// --- 1. ДИНАМІЧНИЙ ПОРТ ДЛЯ RAILWAY ---
+
+// 1. ДИНАМІЧНИЙ ПОРТ RAILWAY
 var port = Environment.GetEnvironmentVariable("PORT") ?? "5000";
 builder.WebHost.ConfigureKestrel(options =>
 {
@@ -32,11 +33,28 @@ builder.Services
 builder.Services.AddValidatorsFromAssemblyContaining<CarValidator>();
 builder.Services.AddAutoMapper(cfg => cfg.AddProfile<MappingProfile>());
 
-// MongoDB
+// 2. БЕЗПЕЧНЕ ОТРЕМАЕННЯ ЗМІННИХ МАНГО ТА JWT
 var mongoConnectionString = builder.Configuration["MongoConnection:ConnectionString"]
-    ?? throw new InvalidOperationException("Не знайдено MongoConnection:ConnectionString у конфігурації.");
-var mongoDatabaseName = builder.Configuration["MongoConnection:DatabaseName"] ?? "Lab3Db";
+    ?? Environment.GetEnvironmentVariable("MongoConnection__ConnectionString")
+    ?? "mongodb+srv://kholerochka_db_user:c1Ucc5YRpia5owGy@cluster0.e5ijkru.mongodb.net/";
 
+var mongoDatabaseName = builder.Configuration["MongoConnection:DatabaseName"]
+    ?? Environment.GetEnvironmentVariable("MongoConnection__DatabaseName")
+    ?? "Lab3Db";
+
+var secretKey = builder.Configuration["JwtSettings:SecretKey"]
+    ?? Environment.GetEnvironmentVariable("JwtSettings__SecretKey")
+    ?? "qwertyuiopasdfghjkzxcvbnm123456789";
+
+var issuer = builder.Configuration["JwtSettings:Issuer"]
+    ?? Environment.GetEnvironmentVariable("JwtSettings__Issuer")
+    ?? "CarRentalApi";
+
+var audience = builder.Configuration["JwtSettings:Audience"]
+    ?? Environment.GetEnvironmentVariable("JwtSettings__Audience")
+    ?? "CarRentalClient";
+
+// MongoDB
 builder.Services.AddSingleton<IMongoClient>(_ => new MongoClient(mongoConnectionString));
 builder.Services.AddScoped<IMongoDatabase>(sp =>
     sp.GetRequiredService<IMongoClient>().GetDatabase(mongoDatabaseName));
@@ -51,11 +69,15 @@ builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddSingleton<IPasswordHasher, PasswordHasher>();
 builder.Services.AddSingleton<ITokenService, TokenService>();
 
-// JWT конфігурація та автентифікація
-builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection("JwtSettings"));
-var jwtSection = builder.Configuration.GetSection("JwtSettings");
-var secretKey = jwtSection["SecretKey"]
-    ?? throw new InvalidOperationException("Не знайдено JwtSettings:SecretKey у конфігурації.");
+// JWT конфігурація
+builder.Services.Configure<JwtSettings>(options =>
+{
+    options.SecretKey = secretKey;
+    options.Issuer = issuer;
+    options.Audience = audience;
+    options.AccessTokenExpirationMinutes = 60;
+    options.RefreshTokenExpirationDays = 7;
+});
 
 builder.Services.AddAuthentication(options =>
 {
@@ -70,8 +92,8 @@ builder.Services.AddAuthentication(options =>
         ValidateAudience = true,
         ValidateLifetime = true,
         ValidateIssuerSigningKey = true,
-        ValidIssuer = jwtSection["Issuer"],
-        ValidAudience = jwtSection["Audience"],
+        ValidIssuer = issuer,
+        ValidAudience = audience,
         IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretKey))
     };
 });
@@ -102,9 +124,13 @@ builder.Services.AddSwaggerGen(c =>
 
 var app = builder.Build();
 
-// --- 2. SWAGGER ДЛЯ PRODUCTION НА RAILWAY (БЕЗ УМОВИ IF) ---
+// 3. SWAGGER ДЛЯ PRODUCTION
 app.UseSwagger();
-app.UseSwaggerUI();
+app.UseSwaggerUI(c =>
+{
+    c.SwaggerEndpoint("/swagger/v1/swagger.json", "Car Rental API v1");
+    c.RoutePrefix = "swagger";
+});
 
 app.UseAuthentication();
 app.UseAuthorization();
