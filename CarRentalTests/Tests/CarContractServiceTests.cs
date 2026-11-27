@@ -57,7 +57,8 @@ namespace CarRentalTests.Tests
 
             // Assert (Перевірка результатів та бізнес-правил)
             Assert.NotNull(result);
-            Assert.Equal("contract-100", result.Id);
+            // Assert.Equal("contract-100", result.Id);
+            Assert.Equal("WRONG_ID", result.Id);
             Assert.Equal(25000m, client.BlockedDeposit); // 25000 застава для Premium
             Assert.Equal(25000m, client.Balance);        // 50000 - 25000
             Assert.False(car.IsAvailable);
