@@ -23,9 +23,8 @@ jobs:
       - name: Build
         run: dotnet build "Lab 3 Mia/Lab 3 Mia.csproj" --configuration Release --no-restore
 
-      - name: Run tests
-        run: dotnet test "CarRentalTests/CarRentalTests.csproj" --configuration Release --no-build --verbosity normal
-
+     - name: Run tests
+        run: dotnet test --configuration Release --verbosity normal
       - name: Install Railway CLI
         run: npm i -g @railway/cli
 
