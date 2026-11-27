@@ -13,6 +13,14 @@ using MongoDB.Driver;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// --- 1. ДИНАМІЧНИЙ ПОРТ ДЛЯ RAILWAY ---
+var port = Environment.GetEnvironmentVariable("PORT") ?? "5000";
+builder.WebHost.ConfigureKestrel(options =>
+{
+    options.ListenAnyIP(int.Parse(port));
+});
+
+// JSON та конвертери
 builder.Services
     .AddControllers()
     .AddJsonOptions(options =>
@@ -92,11 +100,9 @@ builder.Services.AddSwaggerGen(c =>
 
 var app = builder.Build();
 
-if (app.Environment.IsDevelopment())
-{
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
+// --- 2. SWAGGER ДЛЯ PRODUCTION НА RAILWAY (БЕЗ УМОВИ IF) ---
+app.UseSwagger();
+app.UseSwaggerUI();
 
 app.UseAuthentication();
 app.UseAuthorization();
@@ -104,4 +110,5 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
 public partial class Program { }
